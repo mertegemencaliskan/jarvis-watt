@@ -51,7 +51,7 @@ Measurements pending. If you run it on your Mac, an issue with your table is ver
 | Ollama, LM Studio | no, watts only | yes | no |
 | Other OpenAI-compatible (llama.cpp, vLLM, MLX) | no, watts only | yes | no |
 
-Tested on one Mac (M5 Pro) with Splash and a simulated server. The other servers use the same standard API but are not tested yet. Ports 8000, 11434 and 1234 on this Mac are checked by itself; set `JARVIS_WATT_URL` for another address.
+Tested on one Mac (M5 Pro): live numbers with Splash, `bench` with a small PyTorch model and a simulated server. A full `bench` with Splash is still to come. The other servers use the same standard API but are not tested yet. Ports 8000, 11434 and 1234 on this Mac are checked by itself; set `JARVIS_WATT_URL` for another address.
 
 ## Good to know
 
