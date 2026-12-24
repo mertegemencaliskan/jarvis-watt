@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 130" role="img" aria-label="79 watts, 65 tokens per second, 0.34 Wh per 1,000 tokens" font-family="-apple-system,system-ui,sans-serif">
+<style>.n{font-size:64px;font-weight:700;letter-spacing:-2px}.w{font-size:24px;fill:#7b8680}.a{fill:#d9432a}.b{fill:#16201c}.l{stroke:#8a948e;stroke-width:3;fill:none}@media(prefers-color-scheme:dark){.a{fill:#ff6a4a}.b{fill:#e9eeea}}</style>
+<g text-anchor="start"><text class="n b" x="0" y="66">79 W</text><text class="w" x="0" y="106">whole Mac</text></g>
+<g text-anchor="middle"><text class="n b" x="360" y="66">65</text><text class="w" x="360" y="106">tokens/s</text></g>
+<g text-anchor="end"><text class="n a" x="720" y="66">0.34 Wh</text><text class="w" x="720" y="106">per 1,000 tokens</text></g>
+</svg>
