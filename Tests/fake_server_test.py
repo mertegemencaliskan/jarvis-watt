@@ -1,5 +1,5 @@
 """Runs the real command against a small fake model server on this Mac."""
-import json, os, subprocess, tempfile, threading, time
+import json, os, socket, subprocess, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 active, foreign, lock = 0, 0, threading.Lock()
@@ -47,3 +47,13 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([tool, "bench", "--url", url, "--runs", "1", "--seconds", "1"], capture_output=True, text=True, timeout=60)
     assert r.returncode == 1 and "busy" in r.stderr, r.stderr
     print("ok    bench refuses to measure while something else uses the server")
+    hung = socket.socket()
+    hung.bind(("127.0.0.1", 0))
+    hung.listen(5)
+    t0 = time.monotonic()
+    r = subprocess.run([tool, "status", "--json"], env={**os.environ, "JARVIS_WATT_URL": f"http://127.0.0.1:{hung.getsockname()[1]}/v1"},
+                       capture_output=True, text=True, timeout=10)
+    elapsed = time.monotonic() - t0
+    hung.close()
+    assert r.returncode == 0 and elapsed < 2.5, f"status took {elapsed:.2f}s: {r.stderr}"
+    print(f"ok    status stops probing a hung server after one timeout ({elapsed:.2f}s)")

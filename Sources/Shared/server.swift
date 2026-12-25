@@ -84,7 +84,9 @@ struct Endpoint {
     }
 
     func probe() async -> Server? {
+        let asked = ContinuousClock.now
         if let server = await status() { return server }
+        if asked.duration(to: .now) > .milliseconds(900) { return nil }   // a hung server would hang on every other address too
         if let models = await get(root.appendingPathComponent("api/v0/models"))?["data"] as? [Object] {
             let pick = models.first { $0["state"] as? String == "loaded" } ?? models.first
             return Server(engine: "LM Studio", model: pick?["id"] as? String)
