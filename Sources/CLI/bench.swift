@@ -67,7 +67,7 @@ func macModel() -> String {
     return String(cString: buffer)
 }
 
-func now() -> Double { ProcessInfo.processInfo.systemUptime }
+func now() -> Double { continuousSeconds() }
 
 struct Trace {
     var start: Double
@@ -88,12 +88,16 @@ struct Trace {
     }
 
     mutating func append(_ p: PowerStatus, at time: Double, mode: String) {
-        if mode != p.powerMode { invalid = "power mode changed" }
-        if let old = previous, let new = p.systemWatts {
-            joules? += (old + new) / 2 * (time - last)
+        if mode != p.powerMode, invalid == nil { invalid = "power mode changed" }
+        let dt = time - last
+        if !dt.isFinite || dt < 0 || dt > 5 {
+            if invalid == nil { invalid = "sampling gap" }
+            joules = nil
+        } else if let old = previous, let new = p.systemWatts {
+            joules? += (old + new) / 2 * dt
         } else { joules = nil }
         previous = p.systemWatts
-        last = time
+        if dt.isFinite, dt > 0 { last = time }
         samples += 1
         if let watts = p.adapterWatts { adapter.append(watts) }
     }
@@ -232,7 +236,7 @@ struct Bench {
             after = await endpoint.status()?.active
         }
         recording.checked = recording.checked && check.checked && after != nil
-        if check.busy || (after ?? 0) > 0 { recording.invalid = "server busy" }
+        if recording.invalid == nil, check.busy || (after ?? 0) > 0 { recording.invalid = "server busy" }
         if recording.invalid != nil { return (recording, TokenCount()) }
         return (recording, try result.get())
     }

@@ -44,6 +44,13 @@ check("invalid runs stay out of the summary", near(summary([good, bad])["tokensP
 var gap = Trace(power(50), at: 0)
 gap.append(power(nil), at: 1, mode: "Automatic")
 check("a missing sensor gives no watts", gap.watts == nil)
+var sleepGap = Trace(power(50), at: 0)
+sleepGap.append(power(70), at: 1, mode: "Automatic")
+sleepGap.append(power(70), at: 12, mode: "Automatic")
+check("a sleep or sampling gap invalidates the run", sleepGap.invalid != nil && sleepGap.watts == nil)
+var backwards = Trace(power(50), at: 2)
+backwards.append(power(70), at: 1, mode: "Automatic")
+check("a backward timestamp invalidates the run", backwards.invalid != nil && backwards.watts == nil)
 
 check("other work is noticed", otherWorkRunning(idle: 97, load: 83) && !otherWorkRunning(idle: 14, load: 78) && !otherWorkRunning(idle: nil, load: 78))
 

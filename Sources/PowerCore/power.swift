@@ -9,6 +9,12 @@ import IOKit.ps
 
 private func num(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
 
+private let clockEpoch = ContinuousClock.now
+func continuousSeconds() -> Double {
+    let c = clockEpoch.duration(to: .now).components
+    return Double(c.seconds) + Double(c.attoseconds) * 1e-18
+}
+
 struct PowerStatus {
     let systemWatts, socWatts, cpuWatts, gpuWatts, adapterWatts, batteryWatts: Double?
     let adapterMaxWatts, batteryPercent: Int?
@@ -316,7 +322,7 @@ private final class EnergySampler {
     func sample() -> (cpu: Double?, gpu: Double?) {
         let handle = Unmanaged.passUnretained(subscription).toOpaque()
         guard let latest = api.capture(handle, channels, nil)?.takeRetainedValue() else { return (nil, nil) }
-        let uptime = ProcessInfo.processInfo.systemUptime
+        let uptime = continuousSeconds()
         let preceding = previous
         previous = (latest, uptime)
         guard let preceding else { return (nil, nil) }
