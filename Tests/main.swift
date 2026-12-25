@@ -64,6 +64,16 @@ do {
     check("[DONE] ends the stream", try p.consume("data: [DONE]"))
 } catch { check("stream parser: \(error)", false) }
 check("a cut stream is an error", fails { _ = try StreamParser().result() })
+check("a cut stream with partial usage is an error", fails {
+    var q = StreamParser()
+    _ = try q.consume(#"data: {"choices":[{"delta":{"content":"hi"}}],"usage":{"completion_tokens":5}}"#)
+    _ = try q.result()
+})
+check("null error field in stream chunk is allowed", (try? {
+    var q = StreamParser()
+    _ = try q.consume(#"data: {"error":null,"choices":[{"delta":{"content":"hi"},"finish_reason":"stop"}]}"#)
+    return try q.result().tokens == 1
+}()) == true)
 check("a server error is an error", fails { var q = StreamParser(); _ = try q.consume(#"data: {"error":"x"}"#) })
 
 check("options", (try? Options(["--lanes", "1,4", "--runs", "2"]))?.lanes == [1, 4])

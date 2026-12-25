@@ -25,7 +25,7 @@ struct StreamParser {
             return true
         }
         guard let object = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? Object,
-              object["error"] == nil else { throw Failure("Invalid stream or server error") }
+              object["error"] == nil || object["error"] is NSNull else { throw Failure("Invalid stream or server error") }
         if let count = (object["usage"] as? Object)?["completion_tokens"] as? Int,
            (1...100_000_000).contains(count) { usage = count }
         for choice in object["choices"] as? [Object] ?? [] {
@@ -40,8 +40,9 @@ struct StreamParser {
     }
 
     func result() throws -> TokenCount {
+        guard finished else { throw Failure("Incomplete stream or no completion tokens") }
         if let usage { return TokenCount(tokens: usage) }
-        guard finished, bytes > 0 else { throw Failure("Incomplete stream or no completion tokens") }
+        guard bytes > 0 else { throw Failure("Incomplete stream or no completion tokens") }
         return TokenCount(tokens: (bytes + 3) / 4, estimated: true)
     }
 }
